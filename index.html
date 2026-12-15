@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Irodori — Pink &amp; Kuning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 760px;
+    width: 100%;
+    padding: 30px;
+    position: relative;
+  }
+  h1 { font-size: 1.4em; color: #333; margin-bottom: 6px; text-align: center; }
+  .subtitle { text-align: center; color: #888; font-size: 0.85em; margin-bottom: 20px; }
+
+  .menu { text-align: center; }
+  .menu .btn { margin-top: 12px; }
+  .menu-desc { color: #666; font-size: 0.95em; margin-bottom: 8px; line-height: 1.6; }
+  .badge-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .badge {
+    background: #f0f2ff; color: #667eea; padding: 6px 14px; border-radius: 20px;
+    font-size: 0.85em; font-weight: 600;
+  }
+
+  .mode-explanation {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    text-align: left;
+    font-size: 0.88em;
+    line-height: 1.65;
+    color: #444;
+    border-left: 4px solid #667eea;
+  }
+  .mode-explanation > strong {
+    color: #667eea;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.95em;
+  }
+  .mode-explanation .mode-item {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #dde1ff;
+  }
+  .mode-explanation .mode-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .mode-explanation .mode-item strong { color: #333; }
+  .mode-explanation .mode-item small { display: block; color: #666; margin-top: 3px; }
+
+  .session-box {
+    background: #f8f9ff;
+    border: 2px dashed #667eea;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    text-align: left;
+  }
+  .session-info { display: flex; align-items: center; gap: 8px; font-size: 0.95em; color: #444; flex-wrap: wrap;}
+  .session-info strong { color: #667eea; font-family: monospace; font-size: 1.1em; background: #e8ecff; padding: 2px 8px; border-radius: 6px;}
+  .session-btn { background: #667eea; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.85em; margin-top: 10px; width: 100%; font-weight: bold; transition: 0.2s;}
+  .session-btn:hover { background: #764ba2; }
+
+  .input-group { text-align: left; margin-bottom: 15px; }
+  .input-group label { display: block; font-size: 0.9em; font-weight: 600; color: #444; margin-bottom: 5px; }
+  .input-group input {
+    width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1em; outline: none; transition: 0.2s;
+  }
+  .input-group input:focus { border-color: #667eea; box-shadow: 0 0 5px rgba(102,126,234,0.3); }
+
+  .progress-bar {
+    height: 8px; background: #eee; border-radius: 10px; overflow: hidden; margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #667eea, #764ba2);
+    width: 0%; transition: width 0.3s ease;
+  }
+  .info-row {
+    display: flex; justify-content: space-between; font-size: 0.85em;
+    color: #666; margin-bottom: 12px; font-weight: 600;
+  }
+  .timer-box {
+    background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px;
+    font-weight: 700; font-size: 0.85em; transition: all 0.2s;
+  }
+  .timer-box.warning { background: #f8d7da; color: #721c24; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+
+  .question {
+    font-size: 1.05em; color: #222; margin-bottom: 20px; line-height: 1.75;
+    min-height: 60px;
+    white-space: pre-line;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .option {
+    padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 12px;
+    cursor: pointer; transition: all 0.2s; font-size: 1em; color: #333;
+    background: #fafafa; text-align: left; display: flex; align-items: center; gap: 10px;
+  }
+  .option:hover:not(.disabled) { border-color: #667eea; background: #f0f2ff; transform: translateX(4px); }
+  .option .label { font-weight: 700; color: #667eea; min-width: 22px; }
+  .option.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+  .option.correct .label { color: #28a745; }
+  .option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+  .option.wrong .label { color: #dc3545; }
+  .option.disabled { cursor: not-allowed; }
+  .option.selected { border-color: #667eea; background: #e8ecff; }
+
+  .feedback {
+    padding: 12px 14px; border-radius: 10px; font-weight: 600;
+    margin-bottom: 15px; display: none; text-align: left; line-height: 1.6;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d4edda; color: #155724; }
+  .feedback.wrong { background: #f8d7da; color: #721c24; }
+  .feedback small { display: block; margin-top: 6px; font-weight: 400; opacity: 0.85; }
+
+  .btn {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(90deg, #667eea, #764ba2); color: #fff;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: #eee; color: #333; }
+  .btn.secondary:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .btn-row { display: flex; gap: 10px; }
+
+  .result-screen { text-align: center; display: none; }
+  .result-screen.show { display: block; }
+  .score-big {
+    font-size: 3.5em; font-weight: 800;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 10px 0;
+  }
+  .result-detail { color: #666; margin-bottom: 20px; font-size: 1.05em; line-height: 1.6; }
+  .review-list { text-align: left; margin-top: 20px; max-height: 420px; overflow-y: auto; }
+  .review-item { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.9em; }
+  .review-item.correct { border-left: 4px solid #28a745; }
+  .review-item.wrong { border-left: 4px solid #dc3545; }
+  .review-q { font-weight: 600; margin-bottom: 4px; color: #333; white-space: pre-line; }
+  .review-a { color: #666; font-size: 0.9em; }
+  .review-a .ok { color: #28a745; font-weight: 700; }
+  .review-a .no { color: #dc3545; font-weight: 700; }
+  .review-p {
+    color: #444; margin-top: 6px; font-size: 0.88em;
+    background: #f8f9ff; padding: 8px 10px; border-radius: 6px;
+    border-left: 3px solid #667eea;
+  }
+
+  .lb-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.92em; }
+  .lb-table th, .lb-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eee; }
+  .lb-table th { background: #f0f2ff; color: #667eea; font-weight: 700; }
+  .lb-table tr:nth-child(1) td { font-weight: 700; color: #b8860b; }
+  .lb-empty { color: #999; text-align: center; padding: 30px; font-style: italic; }
+
+  .hidden { display: none !important; }
+
+  /* ====== COUNTDOWN 3-2-1-MULAI ====== */
+  .countdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(102,126,234,0.97) 0%, rgba(118,75,162,0.97) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overflow: hidden;
+  }
+  .countdown-overlay::before {
+    content: '';
+    position: absolute;
+    width: 140vmax; height: 140vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 62%);
+    animation: countdownGlow 3.6s ease-in-out infinite;
+  }
+  @keyframes countdownGlow {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50%      { transform: scale(1.12); opacity: 0.9; }
+  }
+  .countdown-number {
+    position: relative;
+    font-family: 'Segoe UI', 'Hiragino Sans', sans-serif;
+    font-size: clamp(5rem, 24vw, 12rem);
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 12px 45px rgba(0,0,0,0.35), 0 0 70px rgba(255,255,255,0.30);
+    user-select: none;
+    will-change: transform, opacity;
+  }
+  .countdown-number.word {
+    font-size: clamp(2.6rem, 11vw, 5.5rem);
+    letter-spacing: 8px;
+    padding-left: 8px;
+    background: linear-gradient(90deg, #ffffff 0%, #ffe680 55%, #ffd24d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.35));
+  }
+  .countdown-number.pop {
+    animation: countdownPop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes countdownPop {
+    0%   { transform: scale(0.30); opacity: 0; }
+    55%  { transform: scale(1.14); opacity: 1; }
+    78%  { transform: scale(0.98); }
+    100% { transform: scale(1);    opacity: 1; }
+  }
+  .countdown-hint {
+    position: absolute;
+    bottom: 12%;
+    width: 100%;
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 1px;
+    animation: hintFade 1.4s ease-in-out infinite;
+  }
+  @keyframes hintFade { 0%,100%{opacity:0.45;} 50%{opacity:1;} }
+
+  @media (max-width: 500px) {
+    .container { padding: 20px; }
+    h1 { font-size: 1.2em; }
+    .question { font-size: 1em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="menu-screen" class="menu">
+    <h1>🇯🇵 Latihan Irodori Pink &amp; Kuning</h1>
+    <p class="subtitle" id="menu-subtitle">0 Soal • Referensi IRODORI</p>
+
+    <div class="badge-row">
+      <span class="badge" id="timer-badge">⏱️ Min 30s</span>
+      <span class="badge">🔀 Soal Acak</span>
+      <span class="badge">🏆 Leaderboard</span>
+      <span class="badge">🔊 Suara</span>
+    </div>
+
+    <div class="session-box">
+      <div class="session-info">
+        🗂️ Sesi Aktif: <strong id="session-id-display">Memuat...</strong>
+      </div>
+      <p style="font-size: 0.8em; color: #666; margin-top: 8px;">
+        *Klik tombol di bawah untuk menyalin link sesi ini dan bagikan ke siswa. Semua laporan dari link ini akan dikelompokkan dalam 1 sesi.
+      </p>
+      <button class="session-btn" id="copy-session-btn">📋 Salin Link Sesi</button>
+    </div>
+
+    <div class="input-group">
+      <label>Nama Siswa</label>
+      <input type="text" id="student-name" placeholder="Masukkan nama lengkap..." />
+    </div>
+    <div class="input-group">
+      <label>Kelas</label>
+      <input type="text" id="student-class" placeholder="Contoh: X-A / XII IPA 1" />
+    </div>
+
+    <p class="menu-desc">Pilih mode di bawah ini:</p>
+
+    <div class="mode-explanation">
+      <strong>📖 Penjelasan Mode Latihan &amp; Ujian</strong>
+      <div class="mode-item">
+        <strong>🎯 Mode Latihan (Feedback Langsung)</strong>
+        <small>Setelah memilih jawaban, kamu langsung melihat apakah benar (✅) atau salah (❌), plus <b>penjelasan singkat (💡)</b> di bawahnya.</small>
+      </div>
+      <div class="mode-item">
+        <strong>📊 Mode Ujian (Hasil di Akhir)</strong>
+        <small>Jawaban <b>tidak</b> diberi feedback selama quiz. Skor dan review muncul setelah semua soal selesai.</small>
+      </div>
+      <div class="mode-item">
+        <strong>⏱️ Countdown 3-2-1-MULAI</strong>
+        <small>Setiap kali kamu memilih mode, akan muncul hitungan mundur <b>3 → 2 → 1 → MULAI</b> sebagai tanda quiz segera dimulai.</small>
+      </div>
+      <div class="mode-item">
+        <strong>📤 Laporan Otomatis</strong>
+        <small>Setelah selesai, nilai akan otomatis dikirim ke Google Sheets dan Email Guru.</small>
+      </div>
+    </div>
+
+    <button class="btn" id="start-normal-btn">🎯 Mode Latihan (Feedback Langsung)</button>
+    <button class="btn secondary" id="start-exam-btn">📊 Mode Ujian (Hasil di Akhir)</button>
+    <button class="btn secondary" id="show-lb-btn">🏆 Lihat Leaderboard</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="info-row">
+      <span id="progress-text">Soal 1 / 0</span>
+      <span id="timer-display" class="timer-box">⏱️ 30s</span>
+      <span id="score-text">Skor: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn" id="next-btn" disabled>Lanjut →</button>
+  </div>
+
+  <div id="result-screen" class="result-screen">
+    <h1>🎉 Selesai!</h1>
+    <div class="score-big" id="final-score">0</div>
+    <p class="result-detail" id="final-detail"></p>
+    <p id="send-status" style="color: #667eea; font-weight: 600; font-size: 0.9em; margin-bottom: 10px;"></p>
+    <div class="review-list" id="review-list"></div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn" id="restart-btn">🔄 Ulangi Quiz</button>
+      <button class="btn secondary" id="back-menu-btn">🏠 Menu</button>
+    </div>
+  </div>
+
+  <div id="lb-screen" class="hidden">
+    <h1>🏆 Leaderboard</h1>
+    <p class="subtitle">Top 10 skor terbaik (tersimpan di browser ini)</p>
+    <div id="lb-content"></div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn secondary" id="clear-lb-btn">🗑️ Hapus Semua</button>
+      <button class="btn" id="lb-back-btn">🏠 Menu</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ====== OVERLAY COUNTDOWN 3-2-1-MULAI ====== -->
+<div id="countdown-overlay" class="countdown-overlay hidden">
+  <div class="countdown-number" id="countdown-number">3</div>
+  <div class="countdown-hint">Bersiap... がんばって！</div>
+</div>
+
+<script>
+// ============================================================
+// ====== KONFIGURASI ======
+// ============================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzchFXTfmfn1RN43CHNqZ5Qa67nsHjiWtGZiud5F8vmJXBq81xsiJMb1yWlqXEGOe3URg/exec';
+
+const CONFIG = {
+  minTimePerQuestion: 30,
+  maxTimePerQuestion: 120,
+  timePerQuestion: 0,
+  shuffleQuestions: true,
+  shuffleOptions: false,
+  soundEnabled: true,
+  leaderboardKey: 'irodori_60_leaderboard_v1',
+  maxLeaderboard: 10,
+  examModeDefault: false
+};
+
+let studentName = "";
+let studentClass = "";
+
+// ============================================================
+// ====== LOGIKA SESI (PER LINK) ======
+// ============================================================
+function getSessionInfo() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlSesi = urlParams.get('sesi');
+  if (urlSesi) {
+    return urlSesi.replace(/[^a-zA-Z0-9_\-]/g, '');
+  } else {
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+    return `SESI-${dateStr}`;
+  }
+}
+let CURRENT_SESSION = getSessionInfo();
+
+// ============================================================
+// ============================================================
+// ======   AREA INPUT SOAL — SILAKAN ISI DI SINI   ==========
+// ============================================================
+// ============================================================
+//
+// 📌 CARA MENGISI:
+//
+// 1️⃣  PASSAGES — untuk soal DOKKAI (bacaan).
+//     Setiap passage diberi ID unik (misal "P1", "P2", ...).
+//     Isi dengan teks lengkap.
+//
+// 2️⃣  RAW_QUESTIONS — daftar soal.
+//
+//     ── Format KOTOBA / KANJI ──
+//       {
+//         id: 1,
+//         type: 'kotoba_kanji',
+//         question: `わたしの（　）は「サントス」です。`,
+//         options: { A: `なまえ`, B: `くに`, C: `しごと`, D: `すきなもの` },
+//         answer: 'A',
+//         explanation: `「名前（なまえ）」berarti nama.`
+//       }
+//
+//     ── Format DOKKAI (wajib ada passageId) ──
+//       {
+//         id: 31,
+//         type: 'dokkai',
+//         passageId: 'P1',
+//         question: `マリアさんは どこから 来ましたか。`,
+//         options: { A: `東京`, B: `インドネシア`, C: `日本語学校`, D: `パン屋` },
+//         answer: 'B',
+//         explanation: `Teks menyebutkan 「インドネシアから 来ました」.`
+//       }
+//
+//     ── Format HYOUGEN (ungkapan) ──
+//       {
+//         id: 51,
+//         type: 'hyougen',
+//         question: `はじめまして。わたしは アニです。どうぞ（　）。`,
+//         options: { A: `よろしく おねがいします`, B: `おげんきで`, C: `おめでとうございます`, D: `いただきます` },
+//         answer: 'A',
+//         explanation: `Ungkapan wajib saat perkenalan.`
+//       }
+//
+// 3️⃣  Timer otomatis:
+//       • kotoba_kanji → min 30s (adaptif dari panjang teks)
+//       • hyougen      → 60s
+//       • dokkai       → 60–120s (adaptif dari panjang passage)
+//
+//     Override manual (opsional): tambahkan field `t: 90` di objek soal.
+//
+// ============================================================
+
+// --- 1. PASSAGES (bacaan untuk soal dokkai) ---
+const PASSAGES = {
+  P1: `わたしの まちは ちいさいですが、えきの ちかくに スーパーや ゆうびんきょくが あって、とても べんりです。にちようびは よく こうえんへ さんぽに いきます。えいがかんは ありませんが、となりまちへ でんしゃで 15ぷんで いけます。`,
+  P2: `きのうから ちょっと ねつが あります。のども いたいので、しごとを やすんで びょういんへ いきました。せんせいは「きょうは おさけを のまないで、あたたかい ものを たべて はやく ねてください」と いいました。らいしゅう たいせつな かいぎが あるので、それまでに げんきに なりたいです。`,
+  P3: `らいげつ ともだちが にほんに あそびに きます。いっしょに きょうとへ りょこうに いく ことに しました。しんかんせんの きっぷは もう よやくしました。ホテルも すぐ よやくした ほうが いいと おもいます。あめが ふったら、おてらや じんじゃの あとで かいものを しようと はなして います。`,
+  P4: `わたしは まいにち じぶんの へやを でる とき、でんきを けす ように して います。まえは よく つけっぱなしで でかけて、かぞくに おこられました。いまは わすれない ように ドアの まえに メモを はって います。`,
+  P5: `わたしは 3かげつ まえに にほんへ きました。きた ばかりで にほんごが あまり わかりませんでしたが、かいしゃの ひとが やさしく おしえて くれました。いまは まいにち 30ぷん べんきょうして います。しょうらいは にほんごで しごとの せつめいが できるように なりたいです。`,
+  P6: `わたしの かいしゃでは、まいとし 10がつに ぼうさいくんれんを します。じしんや かじが おきた とき、どう うごくか れんしゅうします。きょ年は あめが ふって かいしゃの なかで やりましたが、ことしは そとの ひろばで やりました。あたらしく はいった しゃいんも じゅうぶんな じゅんびが できたと いって いました。`
+};
+
+// --- 2. RAW_QUESTIONS (daftar soal) ---
+const RAW_QUESTIONS = [
+  // ================= HYOUGEN =================
+  { id:1, type:'hyougen', question:`きょうは とても いい てんきですね。—「（　　　）。あしたも いいと いいですね。」`,
+    options:{A:`おひさしぶりです`,B:`そうですね`,C:`わかりません`,D:`こちらこそ`}, answer:'B',
+    explanation:`Soudesune digunakan untuk menyetujui pendapat lawan bicara soal cuaca.` },
+
+  { id:2, type:'hyougen', question:`すみません、この じしょの よみかたを おしえて（　　　）。`,
+    options:{A:`ください`,B:`ましょう`,C:`います`,D:`でした`}, answer:'A',
+    explanation:`Oshiete kudasai berarti "tolong beri tahu" cara membacanya.` },
+
+  { id:3, type:'hyougen', question:`ひるごはんは 12じ（　　　）1じまでです。`,
+    options:{A:`に`,B:`で`,C:`から`,D:`と`}, answer:'C',
+    explanation:`Kara ... made menyatakan rentang waktu (dari jam 12 sampai jam 1).` },
+
+  { id:4, type:'hyougen', question:`いっしょに ラーメンを たべに（　　　）？`,
+    options:{A:`いきませんでしたか`,B:`いきませんか`,C:`いっていますか`,D:`いったですか`}, answer:'B',
+    explanation:`Ikimasen ka dipakai untuk mengajak ("Bagaimana kalau kita pergi...?").` },
+
+  { id:5, type:'hyougen', question:`あそこに いる ひと、だれの ともだち（　　　）。`,
+    options:{A:`ですか`,B:`でしたか`,C:`じゃありません`,D:`もあります`}, answer:'A',
+    explanation:`Desu ka menanyakan kepemilikan/identitas ("teman siapa?").` },
+
+  { id:6, type:'hyougen', question:`すみません、いま ちょっと じかんが（　　　）ので、あとで いいですか。`,
+    options:{A:`あります`,B:`ありません`,C:`ありますよ`,D:`ありませんよ`}, answer:'B',
+    explanation:`Jikan ga arimasen node berarti "karena tidak punya waktu".` },
+
+  { id:7, type:'hyougen', question:`この バスは くうこうへ（　　　）？`,
+    options:{A:`いきますか`,B:`いっています`,C:`いきました`,D:`いきましょう`}, answer:'A',
+    explanation:`Ikimasu ka menanyakan tujuan arah bus ("Apakah [bus ini] pergi ke bandara?").` },
+
+  { id:8, type:'hyougen', question:`わたしは にほんごが（　　　）わかりません。もう少し ゆっくり はなしてください。`,
+    options:{A:`よく`,B:`たくさん`,C:`あまり`,D:`とても`}, answer:'C',
+    explanation:`Amari wakarimasen berarti "tidak begitu mengerti" (selalu berpasangan dengan bentuk negatif).` },
+
+  { id:9, type:'hyougen', question:`おんせんに（　　　）たいです。`,
+    options:{A:`いく`,B:`いって`,C:`いった`,D:`いき`}, answer:'D',
+    explanation:`Masu-stem + tai desu (iki + tai) menyatakan keinginan ("ingin pergi ke pemandian air panas").` },
+
+  { id:10, type:'hyougen', question:`きのう、ともだちと えいがを（　　　）。`,
+    options:{A:`みます`,B:`みました`,C:`みませんか`,D:`みています`}, answer:'B',
+    explanation:`Mimashita adalah bentuk lampau sopan dari miru ("kemarin menonton").` },
+
+  { id:11, type:'hyougen', question:`ふゆは とても さむく（　　　）。`,
+    options:{A:`あります`,B:`なります`,C:`します`,D:`います`}, answer:'B',
+    explanation:`Ku-form + narimasu (samuku narimasu) menyatakan perubahan keadaan ("menjadi dingin").` },
+
+  { id:12, type:'hyougen', question:`みちを まっすぐ いって、しんごうを みぎに（　　　）、ゆうびんきょくが あります。`,
+    options:{A:`まがると`,B:`まがれば`,C:`まがったら`,D:`まがるなら`}, answer:'C',
+    explanation:`Ta-form + ra (magattara) menyatakan urutan kejadian/syarat ("setelah belok ke kanan...").` },
+
+  { id:13, type:'hyougen', question:`すみません、ちょっと みちに（　　　）、10ぷんくらい おくれます。`,
+    options:{A:`まよって`,B:`まよい`,C:`まよった`,D:`まよう`}, answer:'A',
+    explanation:`Te-form + imasu (mayotte imasu) menyatakan kondisi yang sedang berlangsung ("sedang tersesat").` },
+
+  { id:14, type:'hyougen', question:`やきゅうを した ことが（　　　）。`,
+    options:{A:`あります`,B:`います`,C:`します`,D:`なります`}, answer:'A',
+    explanation:`Ta-form + koto ga arimasu (shita koto ga arimasu) menyatakan pengalaman ("pernah bermain bisbol").` },
+
+  { id:15, type:'hyougen', question:`かいぎは あと 10ぷんくらいで（　　　）と おもいます。`,
+    options:{A:`おわった`,B:`おわる`,C:`おわって`,D:`おわらない`}, answer:'B',
+    explanation:`Plain non-past + to omoimasu (owaru to omoimasu) menyatakan perkiraan masa depan ("akan selesai").` },
+
+  { id:16, type:'hyougen', question:`あした やすみを（　　　）も いいですか。`,
+    options:{A:`とる`,B:`とって`,C:`とった`,D:`とり`}, answer:'B',
+    explanation:`Te-form + mo ii desu ka (totte mo ii desu ka) meminta izin ("bolehkah saya mengambil cuti?").` },
+
+  { id:17, type:'hyougen', question:`ねつが あって、のども いたいんです。—「それは つらいですね。きょうは はやく（　　　）ほうが いいですよ。」`,
+    options:{A:`ねる`,B:`ねた`,C:`ねて`,D:`ねない`}, answer:'B',
+    explanation:`Ta-form + hou ga ii desu (neta hou ga ii desu) memberikan saran ("sebaiknya tidur").` },
+
+  { id:18, type:'hyougen', question:`ふとりすぎないように、まいにち あるく（　　　）しています。`,
+    options:{A:`ことに`,B:`ものに`,C:`ところに`,D:`ように`}, answer:'D',
+    explanation:`Dictionary form + you ni shite imasu (aruku you ni shite imasu) menyatakan kebiasaan/upaya ("berusaha berjalan").` },
+
+  { id:19, type:'hyougen', question:`これは あにが（　　　）おまもりです。`,
+    options:{A:`くれた`,B:`もらった`,C:`くださった`,D:`いただいた`}, answer:'A',
+    explanation:`Kureta digunakan karena kakak ("dia") memberi sesuatu kepada pembicara/saya.` },
+
+  { id:20, type:'hyougen', question:`プレゼントに おかしを（　　　）は どうですか。`,
+    options:{A:`あげる`,B:`あげた`,C:`あげたら`,D:`あげて`}, answer:'C',
+    explanation:`Ta-form + ra dou desu ka (agetara dou desu ka) memberikan usulan/saran ("bagaimana kalau memberi...").` },
+
+  { id:21, type:'hyougen', question:`せんしゅう にほんに（　　　）ばかりです。まだ わからない ことが おおいです。`,
+    options:{A:`くる`,B:`きた`,C:`きて`,D:`くるの`}, answer:'B',
+    explanation:`Ta-form + bakari desu (kita bakari desu) berarti "baru saja datang".` },
+
+  { id:22, type:'hyougen', question:`かれは まじめな ひとに（　　　）。`,
+    options:{A:`みえます`,B:`あります`,C:`いきます`,D:`きます`}, answer:'A',
+    explanation:`Ni miemasu berarti "terlihat seperti/tampak sebagai".` },
+
+  { id:23, type:'hyougen', question:`アレルギーが ある（　　　）、えびは たべられません。`,
+    options:{A:`ので`,B:`が`,C:`と`,D:`たり`}, answer:'A',
+    explanation:`Node menjelaskan alasan objektif ("karena ada alergi...").` },
+
+  { id:24, type:'hyougen', question:`れんきゅうは ホテルが こむから、はやく よやく（　　　）ほうが いいですよ。`,
+    options:{A:`しない`,B:`して`,C:`した`,D:`する`}, answer:'B',
+    explanation:`Te-form + oku (shite oku) berarti melakukan persiapan sebelumnya.` },
+
+  { id:25, type:'hyougen', question:`あめが（　　　）、ホールで やります。`,
+    options:{A:`ふったら`,B:`ふると`,C:`ふれば`,D:`ふったなら`}, answer:'A',
+    explanation:`Tara (futtara) dipakai untuk kondisi/andaikan yang belum tentu terjadi di masa depan.` },
+
+  { id:26, type:'hyougen', question:`せいじんの ひは どんな ふくを きたら（　　　）？`,
+    options:{A:`いいですか`,B:`ありますか`,C:`いますか`,D:`なりますか`}, answer:'A',
+    explanation:`Ta-form + ra ii desu ka (kitara ii desu ka) menanyakan saran pakaian yang pantas.` },
+
+  { id:27, type:'hyougen', question:`ポイントカードを（　　　）わすれて しまいました。`,
+    options:{A:`もっていくの`,B:`もっていくこと`,C:`もっていくのを`,D:`もっていくのに`}, answer:'C',
+    explanation:`Motte iku no menjadi objek kata kerja wasureta sehingga memakai partikel o.` },
+
+  { id:28, type:'hyougen', question:`この そうじきは かるくて つかい（　　　）。`,
+    options:{A:`やすいです`,B:`そうです`,C:`すぎます`,D:`があります`}, answer:'A',
+    explanation:`Masu-stem + yasui (tsukaiyasui) berarti "mudah digunakan".` },
+
+  { id:29, type:'hyougen', question:`じしんが きた とき、あわて（　　　）ください。`,
+    options:{A:`ないで`,B:`なくて`,C:`ない`,D:`なく`}, answer:'A',
+    explanation:`Nai-form + de kudasai (awanai de kudasai) berarti "tolong jangan panik".` },
+
+  { id:30, type:'hyougen', question:`しょうらい、じぶんの かいしゃを つくろうと（　　　）。`,
+    options:{A:`おもいます`,B:`おもっています`,C:`いいます`,D:`みます`}, answer:'B',
+    explanation:`Volitional + to omotte imasu (tsukurou to omotte imasu) menyatakan rencana/niat yang sedang dipikirkan.` },
+
+  // ================= KANJI & KOTOBA =================
+  { id:31, type:'kotoba_kanji', question:`きょうは 地震 が ありました。`,
+    options:{A:`じけん`,B:`じしん`,C:`じゅうしょ`,D:`じかん`}, answer:'B',
+    explanation:`地震 (jishin) = gempa bumi.` },
+
+  { id:32, type:'kotoba_kanji', question:`かいぎしつの 電気 が ついたままに なっています。`,
+    options:{A:`てんき`,B:`でんしゃ`,C:`でんき`,D:`でんわ`}, answer:'C',
+    explanation:`電気 (denki) = lampu/listrik.` },
+
+  { id:33, type:'kotoba_kanji', question:`予約 を してから ホテルに いきました。`,
+    options:{A:`ようじ`,B:`よさん`,C:`ゆやく`,D:`よやく`}, answer:'D',
+    explanation:`予約 (yoyaku) = reservasi/pemesanan.` },
+
+  { id:34, type:'kotoba_kanji', question:`あしたは 成人 の ひですね。`,
+    options:{A:`せいじん`,B:`せいかつ`,C:`せいちょう`,D:`せいせき`}, answer:'A',
+    explanation:`成人 (seijin) = dewasa/peringatan usia dewasa.` },
+
+  { id:35, type:'kotoba_kanji', question:`環境 を まもる ことが たいせつです。`,
+    options:{A:`かんこう`,B:`かんきょう`,C:`かんけい`,D:`かんこく`}, answer:'B',
+    explanation:`環境 (kankyou) = lingkungan.` },
+
+  { id:36, type:'kotoba_kanji', question:`まえより にほんごが 上手 に なりました。`,
+    options:{A:`へた`,B:`じょうぶ`,C:`じょうず`,D:`しんせつ`}, answer:'C',
+    explanation:`上手 (jouzu) = pandai/mahir.` },
+
+  { id:37, type:'kotoba_kanji', question:`将来 は じぶんの みせを もちたいです。`,
+    options:{A:`しょうかい`,B:`しょうゆ`,C:`しょうがつ`,D:`しょうらい`}, answer:'D',
+    explanation:`将来 (shourai) = masa depan.` },
+
+  { id:38, type:'kotoba_kanji', question:`材料 を たくさん ならべて います。`,
+    options:{A:`ざいりょう`,B:`りょうり`,C:`だいどころ`,D:`じょうほう`}, answer:'A',
+    explanation:`材料 (zairyou) = bahan/materi.` },
+
+  { id:39, type:'kotoba_kanji', question:`前髪 を ちょっと みじかく きってください。`,
+    options:{A:`かみのけ`,B:`まえがみ`,C:`うしろがみ`,D:`まゆげ`}, answer:'B',
+    explanation:`前髪 (maegami) = poni rambut.` },
+
+  { id:40, type:'kotoba_kanji', question:`性格 が やさしい ひとですね。`,
+    options:{A:`せいかつ`,B:`せきにん`,C:`せいかく`,D:`せいさん`}, answer:'C',
+    explanation:`性格 (seikaku) = sifat/karakter.` },
+
+  { id:41, type:'kotoba_kanji', question:`季節 の なかで なつが いちばん すきです。`,
+    options:{A:`きぶん`,B:`きこく`,C:`きかい`,D:`きせつ`}, answer:'D',
+    explanation:`季節 (kisetsu) = musim.` },
+
+  { id:42, type:'kotoba_kanji', question:`郵便局 まで どうやって いきますか。`,
+    options:{A:`ゆうびんきょく`,B:`たいしかん`,C:`としょかん`,D:`びょういん`}, answer:'A',
+    explanation:`郵便局 (yuubinkyoku) = kantor pos.` },
+
+  { id:43, type:'kotoba_kanji', question:`練習 を まいにち つづけて います。`,
+    options:{A:`れんらく`,B:`れんしゅう`,C:`けんきゅう`,D:`りょこう`}, answer:'B',
+    explanation:`練習 (renshuu) = latihan.` },
+
+  { id:44, type:'kotoba_kanji', question:`野菜 と にくを もって いきます。`,
+    options:{A:`さかな`,B:`くだもの`,C:`やさい`,D:`たまご`}, answer:'C',
+    explanation:`野菜 (yasai) = sayuran.` },
+
+  { id:45, type:'kotoba_kanji', question:`健康 の ために よく ねむります。`,
+    options:{A:`けんがく`,B:`げんき`,C:`あんぜん`,D:`けんこう`}, answer:'D',
+    explanation:`健康 (kenkou) = kesehatan.` },
+
+  { id:46, type:'kotoba_kanji', question:`冷蔵庫 の なかに ぎゅうにゅうが あります。`,
+    options:{A:`せんたくき`,B:`でんしレンジ`,C:`すいはんき`,D:`れいぞうこ`}, answer:'D',
+    explanation:`冷蔵庫 (reizouko) = kulkas.` },
+
+  { id:47, type:'kotoba_kanji', question:`駅 の まえで まちあわせしましょう。`,
+    options:{A:`えき`,B:`まち`,C:`へや`,D:`くに`}, answer:'A',
+    explanation:`駅 (eki) = stasiun.` },
+
+  { id:48, type:'kotoba_kanji', question:`しごとが おわった あと、みんなで（　　　）に いきます。`,
+    options:{A:`かいわ`,B:`こんぱ`,C:`じゅぎょう`,D:`せんたく`}, answer:'B',
+    explanation:`コンパ (konpa) = acara kumpul/minum bersama rekan kerja atau teman.` },
+
+  { id:49, type:'kotoba_kanji', question:`この けいたいでんわは かるくて、うすくて、とても（　　　）。`,
+    options:{A:`せまいです`,B:`きたないです`,C:`べんりです`,D:`ふるいです`}, answer:'C',
+    explanation:`便利 (benri) = praktis/nyaman digunakan.` },
+
+  { id:50, type:'kotoba_kanji', question:`みせの なかで（　　　）を さがして います。`,
+    options:{A:`てんいん`,B:`さいふ`,C:`きっぷ`,D:`うりば`}, answer:'D',
+    explanation:`売り場 (uriba) = bagian/area penjualan barang di toko.` },
+
+  { id:51, type:'kotoba_kanji', question:`あしたの（　　　）を かくにんして ください。`,
+    options:{A:`よてい`,B:`りゆう`,C:`けしき`,D:`ぶんか`}, answer:'A',
+    explanation:`予定 (yotei) = jadwal/rencana.` },
+
+  { id:52, type:'kotoba_kanji', question:`こわれた ものを（　　　）します。`,
+    options:{A:`じゅんび`,B:`しゅうり`,C:`そつぎょう`,D:`せつめい`}, answer:'B',
+    explanation:`修理 (shuuri) = perbaikan.` },
+
+  { id:53, type:'kotoba_kanji', question:`あたらしい せいかつに（　　　）たいへんでした。`,
+    options:{A:`わすれるまで`,B:`かわるまで`,C:`なれるまで`,D:`やめるまで`}, answer:'C',
+    explanation:`慣れるまで (nareru made) = sampai terbiasa.` },
+
+  { id:54, type:'kotoba_kanji', question:`さいがいが おきた とき、ひなんじょへ（　　　）。`,
+    options:{A:`あそびます`,B:`むかえます`,C:`わすれます`,D:`にげます`}, answer:'D',
+    explanation:`逃げます (nigemasu) = mengungsi/menghindar ke tempat aman.` },
+
+  { id:55, type:'kotoba_kanji', question:`この パンフレットは わかりやすい（　　　）が かいて あります。`,
+    options:{A:`せつめい`,B:`しょうたい`,C:`あいさつ`,D:`れんらく`}, answer:'A',
+    explanation:`説明 (setsumei) = penjelasan.` },
+
+  { id:56, type:'kotoba_kanji', question:`まちが にぎやかで、とても（　　　）です。`,
+    options:{A:`じゆう`,B:`べんり`,C:`たいせつ`,D:`ゆうめい`}, answer:'B',
+    explanation:`便利 (benri) = nyaman/praktis untuk aktivitas sehari-hari.` },
+
+  { id:57, type:'kotoba_kanji', question:`おかねを（　　　）て、りょこうに いきたいです。`,
+    options:{A:`ため`,B:`つかっ`,C:`かし`,D:`かり`}, answer:'A',
+    explanation:`ためる (tameru -> tamete) = menabung/mengumpulkan uang.` },
+
+  { id:58, type:'kotoba_kanji', question:`あつい ひは つめたい ものを（　　　）なります。`,
+    options:{A:`たべたく`,B:`のみたく`,C:`ほしく`,D:`やすく`}, answer:'B',
+    explanation:`のみたく (nomitaku) = ingin minum (bentuk ku karena diikuti narimasu).` },
+
+  { id:59, type:'kotoba_kanji', question:`（　　　）を かって きました。`,
+    options:{A:`じてんしゃ`,B:`びょういん`,C:`でんち`,D:`かいしゃ`}, answer:'C',
+    explanation:`電池 (denchi) = baterai.` },
+
+  { id:60, type:'kotoba_kanji', question:`（　　　）は いくらですか。`,
+    options:{A:`そこ`,B:`だれ`,C:`いつ`,D:`これ`}, answer:'D',
+    explanation:`これ (kore) = ini (menunjuk benda yang dekat pembicara untuk menanyakan harga).` },
+
+  // ================= DOKKAI =================
+  { id:61, type:'dokkai', passageId:'P1', question:`わたしの まちは どうですか。`,
+    options:{A:`おおきくて ゆうめいです`,B:`ちいさいですが べんりです`,C:`くるまが おおくて うるさいです`,D:`えいがかんが たくさん あります`}, answer:'B',
+    explanation:`Teks menyatakan "ちいさいですが、……とても べんりです".` },
+
+  { id:62, type:'dokkai', passageId:'P1', question:`にちようびは なにを しますか。`,
+    options:{A:`ゆうびんきょくへ いきます`,B:`となりまちへ いきます`,C:`こうえんへ さんぽに いきます`,D:`えいがを みます`}, answer:'C',
+    explanation:`Teks menyatakan "にちようびは よく こうえんへ さんぽに いきます".` },
+
+  { id:63, type:'dokkai', passageId:'P1', question:`となりまちまで でんしゃで どのくらい かかりますか。`,
+    options:{A:`5ぷん`,B:`10ぷん`,C:`15ぷん`,D:`30ぷん`}, answer:'C',
+    explanation:`Teks menyatakan "でんしゃで 15ぷんで いけます".` },
+
+  { id:64, type:'dokkai', passageId:'P1', question:`わたしの まちに ない ものは どれですか。`,
+    options:{A:`えき`,B:`スーパー`,C:`こうえん`,D:`えいがかん`}, answer:'D',
+    explanation:`Teks menyatakan "えいがかんは ありません".` },
+
+  { id:65, type:'dokkai', passageId:'P2', question:`どうして びょういんへ いきましたか。`,
+    options:{A:`ねつと のどの いたみが あるから`,B:`かいぎが あるから`,C:`ともだちに あうから`,D:`りょこうに いくから`}, answer:'A',
+    explanation:`Teks menyatakan "ねつが あります。のども いたいので、……びょういんへ いきました".` },
+
+  { id:66, type:'dokkai', passageId:'P2', question:`せんせいは なにを いいましたか。`,
+    options:{A:`たくさん うんどうしてください`,B:`つめたい ものを のんでください`,C:`はやく ねてください`,D:`きょうは かいぎに でてください`}, answer:'C',
+    explanation:`Teks menyatakan "はやく ねてください".` },
+
+  { id:67, type:'dokkai', passageId:'P2', question:`らいしゅう なにが ありますか。`,
+    options:{A:`たいせつな かいぎ`,B:`ともだちの けっこんしき`,C:`こうえんでの イベント`,D:`かいしゃの りょこう`}, answer:'A',
+    explanation:`Teks menyatakan "らいしゅう たいせつな かいぎが ある".` },
+
+  { id:68, type:'dokkai', passageId:'P2', question:`きのうの ぐあいは どうでしたか。`,
+    options:{A:`とても げんきでした`,B:`ちょっと わるかったです`,C:`ぜんぜん だいじょうぶでした`,D:`なにも ありませんでした`}, answer:'B',
+    explanation:`Teks menyatakan "きのうから ちょっと ねつが あります".` },
+
+  { id:69, type:'dokkai', passageId:'P3', question:`だれが にほんに きますか。`,
+    options:{A:`かぞく`,B:`せんせい`,C:`ともだち`,D:`かいしゃの ひと`}, answer:'C',
+    explanation:`Teks menyatakan "ともだちが にほんに あそびに きます".` },
+
+  { id:70, type:'dokkai', passageId:'P3', question:`もう よやくした ものは どれですか。`,
+    options:{A:`ホテル`,B:`しんかんせんの きっぷ`,C:`レンタカー`,D:`こうえんの チケット`}, answer:'B',
+    explanation:`Teks menyatakan "しんかんせんの きっぷは もう よやくしました".` },
+
+  { id:71, type:'dokkai', passageId:'P3', question:`これから すぐ よやくした ほうが いいと おもって いる ものは なんですか。`,
+    options:{A:`ホテル`,B:`ひこうき`,C:`レストラン`,D:`バス`}, answer:'A',
+    explanation:`Teks menyatakan "ホテルも すぐ よやくした ほうが いい".` },
+
+  { id:72, type:'dokkai', passageId:'P3', question:`あめが ふったら、どう しようと はなして いますか。`,
+    options:{A:`りょこうを やめる`,B:`いえで やすむ`,C:`かいものを する`,D:`ひとりで いく`}, answer:'C',
+    explanation:`Teks menyatakan "あめが ふったら、……かいものを しよう".` },
+
+  { id:73, type:'dokkai', passageId:'P4', question:`わたしは へやを でる とき なにを しますか。`,
+    options:{A:`まどを あけます`,B:`でんきを けします`,C:`テレビを つけます`,D:`かぎを わすれます`}, answer:'B',
+    explanation:`Teks menyatakan "でんきを けす ように して います".` },
+
+  { id:74, type:'dokkai', passageId:'P4', question:`まえは どうでしたか。`,
+    options:{A:`いつも けして いました`,B:`よく つけっぱなしで でかけました`,C:`でんきが ありませんでした`,D:`へやに いませんでした`}, answer:'B',
+    explanation:`Teks menyatakan "よく つけっぱなしで でかけて".` },
+
+  { id:75, type:'dokkai', passageId:'P4', question:`どうして ドアの まえに メモを はって いますか。`,
+    options:{A:`わすれない ように するため`,B:`へやを きれいに するため`,C:`ともだちに みせる ため`,D:`じかんを かくにんする ため`}, answer:'A',
+    explanation:`Teks menyatakan "わすれない ように".` },
+
+  { id:76, type:'dokkai', passageId:'P4', question:`だれに おこられた ことが ありますか。`,
+    options:{A:`せんせい`,B:`となりの ひと`,C:`かぞく`,D:`てんいん`}, answer:'C',
+    explanation:`Teks menyatakan "かぞくに おこられました".` },
+
+  { id:77, type:'dokkai', passageId:'P5', question:`いつ にほんへ きましたか。`,
+    options:{A:`3かげつ まえ`,B:`1ねん まえ`,C:`きのう`,D:`らいげつ`}, answer:'A',
+    explanation:`Teks menyatakan "3かげつ まえに にほんへ きました".` },
+
+  { id:78, type:'dokkai', passageId:'P5', question:`だれが やさしく おしえて くれましたか。`,
+    options:{A:`かぞく`,B:`かいしゃの ひと`,C:`せんせい`,D:`となりまちの ひと`}, answer:'B',
+    explanation:`Teks menyatakan "かいしゃの ひとが やさしく おしえて くれました".` },
+
+  { id:79, type:'dokkai', passageId:'P5', question:`いま どのくらい べんきょうして いますか。`,
+    options:{A:`まいにち 30ぷん`,B:`1しゅうかんに 1かい`,C:`やすみの ひだけ`,D:`べんきょうして いません`}, answer:'A',
+    explanation:`Teks menyatakan "まいにち 30ぷん べんきょうして います".` },
+
+  { id:80, type:'dokkai', passageId:'P5', question:`しょうらい なにが できるように なりたいですか。`,
+    options:{A:`うんてんする こと`,B:`りょうりを つくる こと`,C:`にほんごで しごとの せつめいを する こと`,D:`えいがを とる こと`}, answer:'C',
+    explanation:`Teks menyatakan "にほんごで しごとの せつめいが できるように なりたい".` },
+
+  { id:81, type:'hyougen', question:`らいねん にほんへ りゅうがくする（　　　）を たてて います。`,
+    options:{A:`けいかく`,B:`じゅんび`,C:`よてい`,D:`れんしゅう`}, answer:'A',
+    explanation:`計画 (keikaku) = rencana (menyusun rencana studi ke Jepang tahun depan).` },
+
+  { id:82, type:'hyougen', question:`きょうは ちょっと せきが（　　　）ので、マスクを します。`,
+    options:{A:`でる`,B:`でて`,C:`でた`,D:`でない`}, answer:'B',
+    explanation:`Te-form + node (dete + node) menyatakan alasan batuk muncul ("karena sedikit batuk...").` },
+
+  { id:83, type:'hyougen', question:`ともだちが びょうきの とき、フルーツを（　　　）あげました。`,
+    options:{A:`かって`,B:`かう`,C:`かった`,D:`かい`}, answer:'A',
+    explanation:`Te-form + ageru (katte ageru) berarti melakukan sesuatu (membelikan buah) untuk orang lain.` },
+
+  { id:84, type:'hyougen', question:`この へやは ちょっと あついから、エアコンを（　　　）も いいですか。`,
+    options:{A:`つける`,B:`つけて`,C:`つけた`,D:`つけない`}, answer:'B',
+    explanation:`Te-form + mo ii desu ka (tsukete mo ii desu ka) meminta izin menyalakan AC.` },
+
+  { id:85, type:'hyougen', question:`しけんに ごうかくする（　　　）、まいにち べんきょうして います。`,
+    options:{A:`ために`,B:`ように`,C:`ことに`,D:`ものに`}, answer:'A',
+    explanation:`Dictionary form + tame ni (goukaku suru tame ni) menyatakan tujuan usaha ("demi lulus ujian").` },
+
+  { id:86, type:'hyougen', question:`かれは いつも げんきで、あかるく（　　　）。`,
+    options:{A:`みます`,B:`みえます`,C:`なります`,D:`します`}, answer:'B',
+    explanation:`Ni miemasu berarti "terlihat ceria".` },
+
+  { id:87, type:'hyougen', question:`あたらしい かいしゃに はいって、もう 半年（　　　）。`,
+    options:{A:`たちました`,B:`なりました`,C:`きました`,D:`みました`}, answer:'A',
+    explanation:`Tachimashita (経ちました) menyatakan waktu berlalu ("sudah berlalu setengah tahun").` },
+
+  { id:88, type:'hyougen', question:`ひこうきの じかんに まにあう（　　　）、はやく でかけましょう。`,
+    options:{A:`ように`,B:`ために`,C:`ことに`,D:`ときに`}, answer:'A',
+    explanation:`Potential/non-volitional + you ni (maniau you ni) menyatakan tujuan agar terkejar ("agar sempat mengejar waktu pesawat").` },
+
+  { id:89, type:'kotoba_kanji', question:`あたらしい せいかつに 慣れる まで じかんが かかりました。`,
+    options:{A:`なれる`,B:`わすれる`,C:`かわる`,D:`やめる`}, answer:'A',
+    explanation:`慣れる (nareru) = menjadi terbiasa.` },
+
+  { id:90, type:'kotoba_kanji', question:`かいしゃの 規則 を まもらなければ なりません。`,
+    options:{A:`きそく`,B:`きせつ`,C:`きぶん`,D:`けしき`}, answer:'A',
+    explanation:`規則 (kisoku) = peraturan/aturan.` },
+
+  { id:91, type:'kotoba_kanji', question:`この まちは 自然 が とても おおいです。`,
+    options:{A:`しぜん`,B:`じしん`,C:`しょうらい`,D:`せいかつ`}, answer:'A',
+    explanation:`自然 (shizen) = alam.` },
+
+  { id:92, type:'kotoba_kanji', question:`じぶんの 意見 を はっきり いった ほうが いいです。`,
+    options:{A:`いけん`,B:`いみ`,C:`いそがしい`,D:`いのち`}, answer:'A',
+    explanation:`意見 (iken) = pendapat.` },
+
+  { id:93, type:'kotoba_kanji', question:`旅行 の しゃしんを たくさん とりました。`,
+    options:{A:`りょこう`,B:`れんしゅう`,C:`りょうり`,D:`りゅうがく`}, answer:'A',
+    explanation:`旅行 (ryokou) = perjalanan wisata.` },
+
+  { id:94, type:'kotoba_kanji', question:`買い物 に いって、くだものを かいました。`,
+    options:{A:`かいもの`,B:`かいぎ`,C:`かいしゃ`,D:`かいわ`}, answer:'A',
+    explanation:`買い物 (kaimono) = berbelanja.` },
+
+  { id:95, type:'kotoba_kanji', question:`運動 を すると、きもちが すっきり します。`,
+    options:{A:`うんどう`,B:`うんてん`,C:`うた`,D:`うみ`}, answer:'A',
+    explanation:`運動 (undou) = olahraga.` },
+
+  { id:96, type:'dokkai', passageId:'P6', question:`いつ ぼうさいくんれんを しますか。`,
+    options:{A:`まいとし 10がつ`,B:`まいとし 4がつ`,C:`まいげつ 10にち`,D:`らいしゅうの どようび`}, answer:'A',
+    explanation:`Teks menyebutkan "まいとし 10がつに ぼうさいくんれんを します".` },
+
+  { id:97, type:'dokkai', passageId:'P6', question:`なにを れんしゅうしますか。`,
+    options:{A:`にほんごの かいわ`,B:`じしんや かじが おきた ときの うごき`,C:`パソコンの そうさ`,D:`りょうりの つくりかた`}, answer:'B',
+    explanation:`Teks menyebutkan "じしんや かじが おきた とき、どう うごくか れんしゅうします".` },
+
+  { id:98, type:'dokkai', passageId:'P6', question:`きょ年は どこで やりましたか。`,
+    options:{A:`そとの ひろば`,B:`かいしゃの なか`,C:`こうえん`,D:`えきの まえ`}, answer:'B',
+    explanation:`Teks menyebutkan "きょ年は あめが ふって かいしゃの なかで やりました".` },
+
+  { id:99, type:'dokkai', passageId:'P6', question:`ことしは どこで やりましたか。`,
+    options:{A:`そとの ひろば`,B:`かいしゃの なか`,C:`たいいくかん`,D:`びょういん`}, answer:'A',
+    explanation:`Teks menyebutkan "ことしは そとの ひろばで やりました".` },
+
+  { id:100, type:'dokkai', passageId:'P6', question:`あたらしく はいった しゃいんは どう いって いましたか。`,
+    options:{A:`つかれて しまった`,B:`じゅうぶんな じゅんびが できた`,C:`じかんが たりなかった`,D:`むずかしかった`}, answer:'B',
+    explanation:`Teks menyebutkan "じゅうぶんな じゅんびが できたと いって いました".` }
+];
+
+// ============================================================
+// ====== MAPPING OTOMATIS → FORMAT INTERNAL SISTEM ==========
+// ============================================================
+// (JANGAN DIUBAH — sudah otomatis menyesuaikan dengan RAW_QUESTIONS)
+const QUESTIONS = RAW_QUESTIONS.map(rq => {
+  const OPT_KEYS = ['A','B','C','D'];
+  const options = OPT_KEYS.map(k => rq.options[k]);
+  const ansIdx = OPT_KEYS.indexOf(rq.answer);
+  let qText = rq.question;
+  let t = rq.t; // override manual (jika ada)
+
+  if (rq.passageId && PASSAGES[rq.passageId]) {
+    const passLen = PASSAGES[rq.passageId].length;
+    qText = `【読解 ${rq.passageId}】\n${PASSAGES[rq.passageId]}\n\n■ 質問：${rq.question}`;
+    if (!t) t = Math.min(120, 60 + Math.ceil(passLen / 5));
+  } else if (rq.type === 'hyougen') {
+    if (!t) t = 60;
+  }
+  return { q: qText, o: options, a: ansIdx, p: rq.explanation, t };
+});
+
+// ============================================================
+// ====== IDENTITAS UJIAN ======
+// ============================================================
+const EXAM_CONFIG = { idManual: '', namaManual: '' };
+
+function generateExamFingerprint() {
+  const str = JSON.stringify(QUESTIONS.map(q => ({ q: q.q, o: q.o, a: q.a })));
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash = hash & hash;
+  }
+  return 'UJIAN-' + Math.abs(hash).toString(36).toUpperCase();
+}
+
+function getExamInfo() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlUjian = urlParams.get('ujian');
+  const urlNama = urlParams.get('nama');
+  if (urlUjian) {
+    return { id: urlUjian.replace(/[^a-zA-Z0-9_\-]/g, ''), nama: urlNama || urlUjian, auto: false };
+  }
+  if (EXAM_CONFIG.idManual) {
+    return { id: EXAM_CONFIG.idManual, nama: EXAM_CONFIG.namaManual || EXAM_CONFIG.idManual, auto: false };
+  }
+  const fp = generateExamFingerprint();
+  return { id: fp, nama: `Ujian ${fp.replace('UJIAN-', '')}`, auto: true };
+}
+let CURRENT_EXAM = getExamInfo();
+
+function updateSessionUI() {
+  document.getElementById('session-id-display').textContent = CURRENT_SESSION;
+  const box = document.querySelector('.session-box');
+  if (box && !document.getElementById('exam-info-display')) {
+    const div = document.createElement('div');
+    div.id = 'exam-info-display';
+    div.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px dashed #dde1ff;font-size:0.85em;color:#555;';
+    div.innerHTML = `📝 Ujian: <strong style="color:#667eea;">${CURRENT_EXAM.nama}</strong><br>
+      <span style="font-size:0.9em;color:#888;">ID: <code>${CURRENT_EXAM.id}</code>
+      ${CURRENT_EXAM.auto ? '(otomatis dari soal)' : '(manual)'}</span>`;
+    box.appendChild(div);
+  }
+}
+
+function copySessionLink() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('sesi', CURRENT_SESSION);
+  url.searchParams.set('ujian', CURRENT_EXAM.id);
+  url.searchParams.set('nama', CURRENT_EXAM.nama);
+  const link = url.toString();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => {
+      alert('✅ Link Ujian Berhasil Disalin!\n\n📝 Ujian: ' + CURRENT_EXAM.nama
+        + '\n🗂️ ID: ' + CURRENT_EXAM.id
+        + '\n🔗 Sesi: ' + CURRENT_SESSION
+        + '\n\nLink:\n' + link);
+    }).catch(() => prompt('Salin link ini secara manual:', link));
+  } else {
+    prompt('Salin link ini secara manual:', link);
+  }
+}
+
+// ============================================================
+// ====== LOGIKA QUIZ ======
+// ============================================================
+const LABELS = ['A','B','C','D'];
+let current = 0, score = 0, answered = false;
+let order = [], userAnswers = [], examMode = false;
+let timerInterval = null, timeLeft = 0;
+let currentQ = null;
+
+function getQuestionTime(q) {
+  if (q.t && q.t > 0) return Math.max(CONFIG.minTimePerQuestion, q.t);
+  if (CONFIG.timePerQuestion > 0) return CONFIG.timePerQuestion;
+  const qLen = (q.q || '').length;
+  const oLen = (q.o || []).reduce((s, o) => s + (o || '').length, 0);
+  const totalLen = qLen + oLen;
+  const extra = Math.max(0, Math.ceil((totalLen - 80) / 20));
+  return Math.min(CONFIG.minTimePerQuestion + extra, CONFIG.maxTimePerQuestion);
+}
+
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+function playTone(freq, duration, type='sine', vol=0.15) {
+  if (!CONFIG.soundEnabled || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+function soundCorrect() { initAudio(); playTone(660,0.12,'sine'); setTimeout(()=>playTone(880,0.18,'sine'),110); }
+function soundWrong()   { initAudio(); playTone(220,0.25,'sawtooth',0.12); }
+function soundTick()    { if (!CONFIG.soundEnabled || !audioCtx) return; playTone(1000,0.05,'square',0.05); }
+function soundCountdownBeep() { playTone(560, 0.14, 'sine', 0.13); }
+function soundCountdownGo() {
+  playTone(880, 0.15, 'sine', 0.16);
+  setTimeout(() => playTone(1180, 0.18, 'sine', 0.16), 120);
+  setTimeout(() => playTone(1480, 0.30, 'sine', 0.14), 250);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  ['menu-screen','quiz-screen','result-screen','lb-screen'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+    document.getElementById(s).classList.remove('show');
+  });
+  document.getElementById(id).classList.remove('hidden');
+  if (id === 'result-screen') document.getElementById(id).classList.add('show');
+}
+
+// ============================================================
+// ====== COUNTDOWN 3 → 2 → 1 → MULAI ======
+// ============================================================
+let countdownActive = false;
+
+function runCountdown(onFinish) {
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl   = document.getElementById('countdown-number');
+
+  if (!overlay || !numEl) {
+    console.warn('[Countdown] Overlay tidak ditemukan, lanjut langsung.');
+    if (typeof onFinish === 'function') onFinish();
+    return;
+  }
+
+  countdownActive = true;
+
+  const steps     = ['3', '2', '1', 'MULAI'];
+  const durations = [800, 800, 800, 950];
+
+  overlay.classList.remove('hidden');
+  console.log('[Countdown] Mulai: 3 → 2 → 1 → MULAI');
+
+  let idx = 0;
+  function showStep() {
+    if (idx >= steps.length) {
+      overlay.classList.add('hidden');
+      countdownActive = false;
+      console.log('[Countdown] Selesai — quiz dimulai.');
+      if (typeof onFinish === 'function') onFinish();
+      return;
+    }
+
+    const val = steps[idx];
+    numEl.textContent = val;
+    numEl.classList.toggle('word', val === 'MULAI');
+    numEl.classList.remove('pop');
+    void numEl.offsetWidth;
+    numEl.classList.add('pop');
+
+    if (val === 'MULAI') soundCountdownGo();
+    else                 soundCountdownBeep();
+
+    console.log(`[Countdown] Step: ${val}`);
+    const wait = durations[idx];
+    idx++;
+    setTimeout(showStep, wait);
+  }
+  showStep();
+}
+
+// ============================================================
+// ====== START QUIZ (TRIGGER COUNTDOWN) ======
+// ============================================================
+function startQuiz(isExam) {
+  if (countdownActive) {
+    console.warn('[startQuiz] Countdown masih berjalan, abaikan klik.');
+    return;
+  }
+
+  studentName  = document.getElementById('student-name').value.trim();
+  studentClass = document.getElementById('student-class').value.trim();
+
+  if (!studentName || !studentClass) {
+    alert("Mohon isi Nama dan Kelas terlebih dahulu!");
+    return;
+  }
+  if (QUESTIONS.length === 0) {
+    alert('Belum ada soal. Silakan isi data soal terlebih dahulu di dalam kode HTML.');
+    return;
+  }
+
+  initAudio();
+  examMode = isExam;
+  current = 0; score = 0; answered = false;
+  userAnswers = [];
+  order = CONFIG.shuffleQuestions
+    ? shuffle(QUESTIONS.map((_, i) => i))
+    : QUESTIONS.map((_, i) => i);
+
+  showScreen('quiz-screen');
+
+  console.log(`[startQuiz] Mode: ${isExam ? 'UJIAN' : 'LATIHAN'} → memulai countdown...`);
+  runCountdown(() => {
+    renderQuestion();
+  });
+}
+
+function renderQuestion() {
+  answered = false;
+  const qIdx = order[current];
+  let q = QUESTIONS[qIdx];
+  let options = q.o.slice();
+  let correct = q.a;
+
+  if (CONFIG.shuffleOptions) {
+    const pairs = options.map((opt, i) => ({ opt, isCorrect: i === correct }));
+    const shuffled = shuffle(pairs);
+    options = shuffled.map(p => p.opt);
+    correct = shuffled.findIndex(p => p.isCorrect);
+  }
+
+  q = { ...q, o: options, a: correct };
+  currentQ = q;
+
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('progress-text').textContent = `Soal ${current + 1} / ${order.length}`;
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current / order.length) * 100}%`;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="label">${LABELS[i]}.</span> <span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, q);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+  document.getElementById('next-btn').disabled = true;
+  document.getElementById('next-btn').textContent = current === order.length - 1 ? 'Lihat Hasil →' : 'Lanjut →';
+
+  startTimer(q);
+}
+
+function startTimer(q) {
+  clearInterval(timerInterval);
+  const timerEl = document.getElementById('timer-display');
+  const total = getQuestionTime(q);
+  if (total <= 0) { timerEl.style.display = 'none'; return; }
+  timerEl.style.display = 'inline-block';
+  timeLeft = total;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 5 && timeLeft > 0) soundTick();
+    if (timeLeft <= 0) { clearInterval(timerInterval); timeOut(); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  el.textContent = `⏱️ ${timeLeft}s`;
+  el.classList.toggle('warning', timeLeft <= 5);
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  const q = currentQ;
+  const qIdx = order[current];
+  userAnswers.push({ qIdx, selected: -1, correct: q.a, isCorrect: false, timedOut: true });
+
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === q.a) el.classList.add('correct');
+  });
+
+  if (!examMode) {
+    soundWrong();
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `⏰ Waktu habis! Jawaban benar: <b>${LABELS[q.a]}. ${q.o[q.a]}</b>${q.p ? `<small>💡 ${q.p}</small>` : ''}`;
+  }
+  document.getElementById('next-btn').disabled = false;
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+}
+
+function selectAnswer(selected, q) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const qIdx = order[current];
+  const correct = q.a;
+  const options = document.querySelectorAll('.option');
+
+  if (examMode) {
+    options.forEach((el, i) => {
+      el.classList.add('disabled');
+      if (i === selected) el.classList.add('selected');
+    });
+    if (selected === correct) score++;
+    userAnswers.push({ qIdx, selected, correct, isCorrect: selected === correct });
+  } else {
+    options.forEach((el, i) => {
+      el.classList.add('disabled');
+      if (i === correct) el.classList.add('correct');
+      if (i === selected && i !== correct) el.classList.add('wrong');
+    });
+    const isCorrect = selected === correct;
+    if (isCorrect) { score++; soundCorrect(); } else soundWrong();
+    userAnswers.push({ qIdx, selected, correct, isCorrect });
+
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+    fb.innerHTML = isCorrect
+      ? `✅ Benar!${q.p ? `<small>💡 ${q.p}</small>` : ''}`
+      : `❌ Salah. Jawaban benar: <b>${LABELS[correct]}. ${q.o[correct]}</b>${q.p ? `<small>💡 ${q.p}</small>` : ''}`;
+  }
+
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+  document.getElementById('next-btn').disabled = false;
+}
+
+document.getElementById('next-btn').onclick = () => {
+  current++;
+  if (current >= order.length) showResult();
+  else renderQuestion();
+};
+
+function showResult() {
+  clearInterval(timerInterval);
+  showScreen('result-screen');
+  const pct = Math.round((score / order.length) * 100);
+  document.getElementById('final-score').textContent = `${score} / ${order.length}`;
+  let msg = '';
+  if (pct >= 90) msg = '🌟 Luar biasa! Pemahaman kamu sangat bagus!';
+  else if (pct >= 70) msg = '👍 Bagus! Sedikit lagi sempurna.';
+  else if (pct >= 50) msg = '💪 Cukup baik. Terus berlatih!';
+  else msg = '📚 Jangan menyerah. Ulangi dan pelajari lagi!';
+
+  document.getElementById('final-detail').innerHTML =
+    `${pct}% benar<br>${msg}<br><small style="color:#999;">Sesi: ${CURRENT_SESSION} | Mode: ${examMode ? 'Ujian' : 'Latihan'} | Siswa: ${studentName} (${studentClass})</small>`;
+
+  const list = document.getElementById('review-list');
+  list.innerHTML = '<h3 style="margin-bottom:10px;color:#333;">Review Jawaban &amp; Penjelasan:</h3>';
+  let wrongNumbers = [];
+  userAnswers.forEach((ua, i) => {
+    const q = QUESTIONS[ua.qIdx];
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (ua.isCorrect ? 'correct' : 'wrong');
+    const yourAns = ua.selected === -1
+      ? '<span class="no">(tidak dijawab / waktu habis)</span>'
+      : `<span class="${ua.isCorrect ? 'ok' : 'no'}">${LABELS[ua.selected]}. ${q.o[ua.selected]}</span>`;
+    if (!ua.isCorrect) wrongNumbers.push(i + 1);
+    div.innerHTML = `
+      <div class="review-q">${i + 1}. ${q.q}</div>
+      <div class="review-a">
+        Jawabanmu: ${yourAns}
+        ${!ua.isCorrect ? ` | Benar: <span class="ok">${LABELS[ua.correct]}. ${q.o[ua.correct]}</span>` : ''}
+      </div>
+      ${q.p ? `<div class="review-p">💡 ${q.p}</div>` : ''}`;
+    list.appendChild(div);
+  });
+
+  saveToLeaderboard(score, order.length);
+  sendReportToGoogleSheets(score, order.length, pct, wrongNumbers.join(', '));
+}
+
+// ============================================================
+// ====== KIRIM KE GOOGLE SHEETS ======
+// ============================================================
+function sendReportToGoogleSheets(score, total, pct, wrongNumbers) {
+  const statusEl = document.getElementById('send-status');
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'URL_HASIL_DEPLOY_ANDA_DISINI') {
+    statusEl.textContent = "⚠️ Peringatan: URL Google Apps Script belum diatur.";
+    statusEl.style.color = "red";
+    return;
+  }
+  statusEl.textContent = "⏳ Mengirim laporan ke Google Sheets dan Email...";
+  statusEl.style.color = "#667eea";
+
+  const now = new Date();
+  const attemptId = 'ATT-' + now.getTime() + '-' + Math.random().toString(36).substring(2, 6);
+  const payload = {
+    sesi: CURRENT_SESSION,
+    ujianId: CURRENT_EXAM.id,
+    ujianNama: CURRENT_EXAM.nama,
+    attemptId,
+    tanggal: now.toLocaleDateString('id-ID'),
+    waktu: now.toLocaleTimeString('id-ID'),
+    nama: studentName,
+    kelas: studentClass,
+    kategori: "Irodori Pink & Kuning",
+    mode: examMode ? "Ujian" : "Latihan",
+    skor: score, total, persentase: pct,
+    detailSalah: wrongNumbers || "Tidak ada"
+  };
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    statusEl.innerHTML = "✅ Laporan berhasil dikirim ke Google Sheets dan Email Guru!";
+    statusEl.style.color = "#28a745";
+  })
+  .catch((error) => {
+    console.error('Error!', error);
+    statusEl.textContent = "❌ Gagal mengirim laporan. Periksa koneksi internet.";
+    statusEl.style.color = "red";
+  });
+}
+
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem(CONFIG.leaderboardKey)) || []; }
+  catch(e) { return []; }
+}
+function saveToLeaderboard(sc, total) {
+  const entry = {
+    score: sc, total,
+    pct: Math.round((sc / total) * 100),
+    mode: examMode ? 'Ujian' : 'Latihan',
+    date: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+  };
+  const lb = getLeaderboard();
+  lb.push(entry);
+  lb.sort((a, b) => b.pct - a.pct || b.score - a.score);
+  localStorage.setItem(CONFIG.leaderboardKey, JSON.stringify(lb.slice(0, CONFIG.maxLeaderboard)));
+}
+function renderLeaderboard() {
+  const lb = getLeaderboard();
+  const content = document.getElementById('lb-content');
+  if (lb.length === 0) {
+    content.innerHTML = '<p class="lb-empty">Belum ada skor tersimpan.<br>Selesaikan quiz dulu untuk masuk leaderboard!</p>';
+    return;
+  }
+  let html = '<table class="lb-table"><thead><tr><th>#</th><th>Skor</th><th>%</th><th>Mode</th><th>Tanggal</th></tr></thead><tbody>';
+  lb.forEach((e, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+    html += `<tr><td>${medal}</td><td>${e.score}/${e.total}</td><td>${e.pct}%</td><td>${e.mode}</td><td>${e.date}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  content.innerHTML = html;
+}
+
+// ============================================================
+// ====== EVENT BINDING ======
+// ============================================================
+document.getElementById('copy-session-btn').addEventListener('click', copySessionLink);
+document.getElementById('start-normal-btn').onclick = () => startQuiz(false);
+document.getElementById('start-exam-btn').onclick   = () => startQuiz(true);
+document.getElementById('restart-btn').onclick      = () => startQuiz(examMode);
+document.getElementById('back-menu-btn').onclick    = () => showScreen('menu-screen');
+document.getElementById('show-lb-btn').onclick      = () => { renderLeaderboard(); showScreen('lb-screen'); };
+document.getElementById('lb-back-btn').onclick      = () => showScreen('menu-screen');
+document.getElementById('clear-lb-btn').onclick     = () => {
+  if (confirm('Hapus semua skor di leaderboard?')) {
+    localStorage.removeItem(CONFIG.leaderboardKey);
+    renderLeaderboard();
+  }
+};
+
+function updateMenuInfo() {
+  const n = QUESTIONS.length;
+  document.getElementById('menu-subtitle').textContent = `${n} Soal • Referensi IRODORI`;
+  document.getElementById('timer-badge').textContent = `⏱️ Min ${CONFIG.minTimePerQuestion}s (adaptif)`;
+}
+
+updateMenuInfo();
+updateSessionUI();
+showScreen('menu-screen');
+</script>
+</body>
+</html>
